@@ -19,7 +19,11 @@ legend,.in>label{padding:0;font-size:15px;color:var(--soft);display:block}
 .len{display:flex;gap:6px;align-items:center;margin-top:6px}
 input:not([type=radio]){width:100%;height:50px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:500 20px Rubik,system-ui,sans-serif;text-align:center;padding:0 4px;appearance:textfield;-moz-appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
-#start{margin-top:6px;display:block}
+#start{margin-top:6px;display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+/* iPhone draws the time in its own inner box, which ignores text-align on the input */
+#start::-webkit-date-and-time-value{width:100%;margin:0;text-align:center}
+#start::-webkit-datetime-edit{flex:none;width:auto;padding:0}
+#start::-webkit-calendar-picker-indicator{display:none}
 :focus-visible{outline:3px solid #1c7fc4;outline-offset:2px}
 .door{width:min(100%,290px);aspect-ratio:1;margin:24px auto 18px;border-radius:50%;border:18px solid var(--rim);background:linear-gradient(#0d3c5c 0 52%,#176fa8 52%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
 .door svg{position:absolute;left:0;top:calc(52% - 13px);width:100%;height:16px}
