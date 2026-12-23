@@ -36,17 +36,11 @@ input::-webkit-inner-spin-button{appearance:none}
 #delay{font-size:64px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #delay.msg{font-size:28px;white-space:normal;padding:0 12px}
 #say{margin:0 0 auto;text-align:center;font-size:17px;min-height:4.4em}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
-.tabs label{position:relative}.tabs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.tabs span{display:grid;place-items:center;height:46px;border:1.5px solid var(--line);border-radius:10px;font-weight:500}
-.tabs input:checked+span{background:#0d3c5c;border-color:#0d3c5c;color:#fff}
-.tabs input:focus-visible+span{outline:3px solid #1c7fc4;outline-offset:2px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
 </head><body>
 <main>
 <h1>Laundry delay</h1>
-<div class="tabs" role="group" aria-label="Machine"><label><input type="radio" name="mach" id="washer" value="washer" checked><span>Washer</span></label><label><input type="radio" name="mach" id="dryer" value="dryer"><span>Dryer</span></label></div>
 <div class="in">
 <fieldset><legend>Programme length</legend><div class="len">
 <input id="hours" type="number" inputmode="numeric" min="0" max="23" value="2" aria-label="Hours">h
@@ -90,28 +84,19 @@ function draw(){
   $('now').textContent=(none?'now, ':'if set now, ')+clock(now);
   $('say').textContent=`Starts ${clock(s)} ${day(s,now)}, ${off?dur(Math.abs(off))+(off>0?' later':' earlier')+' than you wanted':'exactly when you wanted'}. Done at ${clock(e)} ${day(e,now)}.`;
 }
-// Each machine keeps its own programme length, and start time.
-const ids=['hours','mins','start'],base={hours:'2',mins:'30',start:'02:00'};
-let state={mach:'washer',washer:{...base},dryer:{...base}};
-function load(s){
-  if(s&&s.washer)state={mach:s.mach==='dryer'?'dryer':'washer',washer:{...base,...s.washer},dryer:{...base,...s.dryer}};
-  else if(s&&s.hours!=null){const o={hours:s.hours,mins:s.mins||'0',start:s.start||base.start};state={mach:'washer',washer:{...o},dryer:{...o}}} // first version's format
-}
-function show(){
-  const m=state[state.mach];$(state.mach).checked=true;
-  ids.forEach(i=>$(i).value=m[i]);draw();
-}
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
-}
-addEventListener('input',e=>{
-  if(e.target.name==='mach'){state.mach=e.target.value;show()}
-  else{state[state.mach]=Object.fromEntries(ids.map(i=>[i,$(i).value]));draw()}
-  save();
+// Remembers the last programme length and start time on this device.
+const ids=['hours','mins','start'];
+try{
+  let o=JSON.parse(localStorage.getItem(KEY));
+  if(o?.washer)o=o[o.mach]||o.washer; // saved when washer and dryer were separate
+  if(o)ids.forEach(i=>{if(o[i]!=null)$(i).value=o[i]});
+}catch{}
+addEventListener('input',()=>{
+  draw();
+  try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(ids.map(i=>[i,$(i).value]))))}catch{}
 });
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
 ids.slice(0,2).forEach(i=>$(i).addEventListener('focus',e=>e.target.select()));
-show();
+draw();
 setInterval(draw,5000);document.addEventListener('visibilitychange',draw);
 }
 </script>
