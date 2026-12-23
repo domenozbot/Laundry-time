@@ -85,17 +85,16 @@ function draw(){
 }
 // iOS-style wheels: native scrolling with snap. Looping wheels repeat their numbers and quietly re-centre when they stop.
 const ROW=36,wheels={hours:{n:24},mins:{n:60,loop:1},sh:{n:24,loop:1,pad:1},sm:{n:60,loop:1,pad:1}};
-const val={hours:2,mins:30,sh:2,sm:0};
-// Remembers the last programme length and start time on this device.
+const val={hours:2,mins:30,sh:22,sm:0}; // the start is 22:00 every time the page opens
+// Remembers the last programme length on this device.
 function save(){
-  const two=x=>String(x).padStart(2,'0');
-  try{localStorage.setItem(KEY,JSON.stringify({hours:String(val.hours),mins:String(val.mins),start:two(val.sh)+':'+two(val.sm)}))}catch{}
+  try{localStorage.setItem(KEY,JSON.stringify({hours:String(val.hours),mins:String(val.mins)}))}catch{}
 }
 try{
   let o=JSON.parse(localStorage.getItem(KEY));
   if(o?.washer)o=o[o.mach]||o.washer; // saved when washer and dryer were separate
   if(o){
-    const [a,b]=String(o.start||'').split(':'),got={hours:o.hours,mins:o.mins,sh:a,sm:b};
+    const got={hours:o.hours,mins:o.mins};
     for(const i in got){const x=got[i]===''||got[i]==null?NaN:+got[i];if(Number.isInteger(x)&&x>=0&&x<wheels[i].n)val[i]=x}
   }
 }catch{}
